@@ -1,1 +1,7 @@
-{"item.jetblack.jet_black":"Jet Black"}
+{
+  "item.jetblack.jet_black": "Jet Black",
+  "item.jetblack.astrolit": "Astrolit",
+  "message.jetblack.equipped": "The Astrolit locks onto your wrist. Press R to transform.",
+  "key.jetblack.transform": "Transform",
+  "key.categories.jetblack": "Jet Black"
+}

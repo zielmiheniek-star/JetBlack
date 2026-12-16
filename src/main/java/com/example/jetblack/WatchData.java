@@ -1,0 +1,106 @@
+package com.example.jetblack;
+
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.ai.attributes.Attribute;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+import java.util.UUID;
+
+@Mod.EventBusSubscriber(modid = JetBlackMod.MODID)
+public class WatchData {
+    private static final String WEARING = "jetblack_watch";
+    private static final String TRANSFORMED = "jetblack_alien";
+
+    private static final UUID HEALTH = UUID.fromString("7c1f0a52-3b8e-4f3a-9a41-1d2b6c7e8f01");
+    private static final UUID DAMAGE = UUID.fromString("7c1f0a52-3b8e-4f3a-9a41-1d2b6c7e8f02");
+    private static final UUID KNOCKBACK = UUID.fromString("7c1f0a52-3b8e-4f3a-9a41-1d2b6c7e8f03");
+
+    // PERSISTED_NBT_TAG przetrwa smierc i ponowne wejscie do swiata
+    private static CompoundTag data(Player player) {
+        CompoundTag root = player.getPersistentData();
+        if (!root.contains(Player.PERSISTED_NBT_TAG)) {
+            root.put(Player.PERSISTED_NBT_TAG, new CompoundTag());
+        }
+        return root.getCompound(Player.PERSISTED_NBT_TAG);
+    }
+
+    public static boolean wearing(Player player) {
+        return data(player).getBoolean(WEARING);
+    }
+
+    public static void equip(ServerPlayer player) {
+        data(player).putBoolean(WEARING, true);
+        sound(player);
+        player.displayClientMessage(Component.translatable("message.jetblack.equipped"), false);
+        Network.broadcast(player);
+    }
+
+    public static void toggle(ServerPlayer player) {
+        if (!wearing(player) || !player.isAlive()) return;
+        data(player).putBoolean(TRANSFORMED, !data(player).getBoolean(TRANSFORMED));
+        applyStats(player);
+        if (data(player).getBoolean(TRANSFORMED)) player.heal(20.0F);
+        sound(player);
+        Network.broadcast(player);
+    }
+
+    static Network.Sync packet(ServerPlayer player) {
+        return new Network.Sync(player.getUUID(), wearing(player), data(player).getBoolean(TRANSFORMED));
+    }
+
+    private static void sound(ServerPlayer player) {
+        player.level().playSound(null, player.blockPosition(), SoundEvents.BEACON_ACTIVATE,
+                SoundSource.PLAYERS, 1.0F, 1.6F);
+    }
+
+    private static void applyStats(ServerPlayer player) {
+        boolean on = data(player).getBoolean(TRANSFORMED);
+        modifier(player, Attributes.MAX_HEALTH, HEALTH, 20.0, on);
+        modifier(player, Attributes.ATTACK_DAMAGE, DAMAGE, 8.0, on);
+        modifier(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, 0.8, on);
+        if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+    }
+
+    private static void modifier(ServerPlayer player, Attribute attribute, UUID id, double amount, boolean on) {
+        AttributeInstance instance = player.getAttribute(attribute);
+        if (instance == null) return;
+        instance.removeModifier(id);
+        if (on) {
+            instance.addTransientModifier(new AttributeModifier(id, "Kwarcor", amount,
+                    AttributeModifier.Operation.ADDITION));
+        }
+    }
+
+    private static void refresh(Player player) {
+        if (player instanceof ServerPlayer serverPlayer) {
+            applyStats(serverPlayer);
+            Network.broadcast(serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogin(PlayerEvent.PlayerLoggedInEvent event) { refresh(event.getEntity()); }
+
+    @SubscribeEvent
+    public static void onRespawn(PlayerEvent.PlayerRespawnEvent event) { refresh(event.getEntity()); }
+
+    @SubscribeEvent
+    public static void onDimension(PlayerEvent.PlayerChangedDimensionEvent event) { refresh(event.getEntity()); }
+
+    @SubscribeEvent
+    public static void onTracking(PlayerEvent.StartTracking event) {
+        if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer viewer) {
+            Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> viewer), packet(target));
+        }
+    }
+}

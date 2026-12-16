@@ -1,1 +1,7 @@
-{"item.jetblack.jet_black":"Jet Black"}
+{
+  "item.jetblack.jet_black": "Jet Black",
+  "item.jetblack.astrolit": "Astrolit",
+  "message.jetblack.equipped": "Astrolit zatrzasnął się na nadgarstku. Naciśnij R, aby się przemienić.",
+  "key.jetblack.transform": "Przemiana",
+  "key.categories.jetblack": "Jet Black"
+}

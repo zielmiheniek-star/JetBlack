@@ -23,7 +23,11 @@ public class JetBlackMod {
     public static final RegistryObject<Item> JET_BLACK = ITEMS.register("jet_black",
             () -> new SwordItem(Tiers.DIAMOND, 3, -2.4F, new Item.Properties()));
 
+    public static final RegistryObject<Item> ASTROLIT = ITEMS.register("astrolit",
+            () -> new WatchItem(new Item.Properties().stacksTo(1)));
+
     public JetBlackMod() {
+        Network.init();
         IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(bus);
         bus.addListener(this::addToCreativeTab);
@@ -32,6 +36,7 @@ public class JetBlackMod {
     private void addToCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(JET_BLACK);
+            event.accept(ASTROLIT);
         }
     }
 }

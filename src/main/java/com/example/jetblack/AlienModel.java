@@ -1,0 +1,72 @@
+package com.example.jetblack;
+
+import net.minecraft.client.model.geom.ModelLayerLocation;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+
+public class AlienModel {
+    public static final ModelLayerLocation ALIEN =
+            new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "kwarcor"), "main");
+    public static final ModelLayerLocation WRIST =
+            new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "wrist"), "main");
+
+    public final ModelPart root, head, rightArm, leftArm, rightLeg, leftLeg;
+
+    public AlienModel(ModelPart root) {
+        this.root = root;
+        head = root.getChild("head");
+        rightArm = root.getChild("right_arm");
+        leftArm = root.getChild("left_arm");
+        rightLeg = root.getChild("right_leg");
+        leftLeg = root.getChild("left_leg");
+    }
+
+    public static LayerDefinition createAlien() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4, -8, -4, 8, 8, 8)
+                .texOffs(48, 24).addBox(-1.5F, -13, -1.5F, 3, 8, 3), PartPose.ZERO);
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(32, 0).addBox(-7, 0, -4, 14, 14, 8), PartPose.ZERO);
+        body.addOrReplaceChild("crystal_right", CubeListBuilder.create()
+                .texOffs(48, 24).addBox(-1.5F, -8, -1.5F, 3, 8, 3),
+                PartPose.offsetAndRotation(-4, 3, 4, -0.6F, 0, -0.4F));
+        body.addOrReplaceChild("crystal_left", CubeListBuilder.create()
+                .texOffs(48, 24).addBox(-1.5F, -8, -1.5F, 3, 8, 3),
+                PartPose.offsetAndRotation(4, 3, 4, -0.6F, 0, 0.4F));
+        root.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(0, 24).addBox(-3, -2, -3, 6, 18, 6), PartPose.offset(-10, 2, 0));
+        root.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(0, 24).mirror().addBox(-3, -2, -3, 6, 18, 6), PartPose.offset(10, 2, 0));
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                .texOffs(24, 24).addBox(-3, 0, -3, 6, 10, 6), PartPose.offset(-4, 14, 0));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create()
+                .texOffs(24, 24).mirror().addBox(-3, 0, -3, 6, 10, 6), PartPose.offset(4, 14, 0));
+        return LayerDefinition.create(mesh, 128, 64);
+    }
+
+    public static LayerDefinition createWrist() {
+        MeshDefinition mesh = new MeshDefinition();
+        // pozycja na przedramieniu lewej reki gracza
+        mesh.getRoot().addOrReplaceChild("watch", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-1.5F, 5, -2.5F, 5, 3, 5), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 32, 16);
+    }
+
+    public void animate(float swing, float amount, float headYaw, float headPitch, float attack) {
+        head.yRot = headYaw * Mth.DEG_TO_RAD;
+        head.xRot = headPitch * Mth.DEG_TO_RAD;
+        float step = Mth.cos(swing * 0.66F) * amount;
+        rightLeg.xRot = step * 1.2F;
+        leftLeg.xRot = -step * 1.2F;
+        rightArm.xRot = -step - Mth.sin(attack * Mth.PI) * 1.8F;
+        leftArm.xRot = step;
+    }
+}

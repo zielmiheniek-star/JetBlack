@@ -5,3 +5,8 @@ Mod do Minecraft Java (Forge 1.20.1): miecz Jet Black.
 Gotowy plik .jar: zakladka Releases.
 
 Crafting (w kolumnie): obsydian, obsydian, patyk.
+
+## Astrolit
+
+Prawy klik zaklada zegarek na stale. Klawisz R: przemiana w Kwarcora i z powrotem.
+Crafting: 4 sztabki zelaza wokol odlamka ametystu.
