@@ -16,5 +16,9 @@
   "key.jetblack.wheel": "Koło kosmitów",
   "key.jetblack.attack1": "Atak 1",
   "key.jetblack.attack2": "Atak 2",
-  "key.jetblack.attack3": "Atak 3"
+  "key.jetblack.attack3": "Atak 3",
+  "form.jetblack.kamilous": "Kamilous",
+  "ability.jetblack.kamilous.0": "Przyciąganie",
+  "ability.jetblack.kamilous.1": "Wybuch",
+  "ability.jetblack.kamilous.2": "Laser"
 }

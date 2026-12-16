@@ -59,7 +59,7 @@ public class WatchData {
     }
 
     public static void select(ServerPlayer player, int form) {
-        if (!wearing(player) || form < Forms.HUMAN || form > Forms.FURKOT) return;
+        if (!wearing(player) || form < Forms.HUMAN || form > Forms.KAMILOUS) return;
         if (form != Forms.HUMAN) data(player).putInt(SELECTED, form);
         change(player, form);
     }
@@ -69,6 +69,7 @@ public class WatchData {
         data(player).putInt(FORM, form);
         applyStats(player);
         if (form == Forms.KWARCOR) player.heal(20.0F);
+        if (form == Forms.KAMILOUS) player.heal(30.0F);
         sound(player);
         Network.broadcast(player);
     }
@@ -85,11 +86,12 @@ public class WatchData {
     private static void applyStats(ServerPlayer player) {
         boolean crystal = form(player) == Forms.KWARCOR;
         boolean fast = form(player) == Forms.FURKOT;
+        boolean heavy = form(player) == Forms.KAMILOUS;
         AttributeModifier.Operation add = AttributeModifier.Operation.ADDITION;
-        modifier(player, Attributes.MAX_HEALTH, HEALTH, 20.0, add, crystal);
-        modifier(player, Attributes.ATTACK_DAMAGE, DAMAGE, 8.0, add, crystal);
-        modifier(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, 0.8, add, crystal);
-        modifier(player, Attributes.MOVEMENT_SPEED, SPEED, 0.8, AttributeModifier.Operation.MULTIPLY_TOTAL, fast);
+        modifier(player, Attributes.MAX_HEALTH, HEALTH, heavy ? 30.0 : 20.0, add, crystal || heavy);
+        modifier(player, Attributes.ATTACK_DAMAGE, DAMAGE, heavy ? 10.0 : 8.0, add, crystal || heavy);
+        modifier(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, heavy ? 1.0 : 0.8, add, crystal || heavy);
+        modifier(player, Attributes.MOVEMENT_SPEED, SPEED, heavy ? -0.15 : 0.8, AttributeModifier.Operation.MULTIPLY_TOTAL, fast || heavy);
         modifier(player, Attributes.ATTACK_SPEED, ATTACK_SPEED, 2.0, add, fast);
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
     }

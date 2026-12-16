@@ -12,3 +12,4 @@ Prawy klik zaklada zegarek na stale. Klawisz R: przemiana w Kwarcora i z powrote
 Crafting: 4 sztabki zelaza wokol odlamka ametystu.
 
 V: kolo wyboru kosmity. Z, X, C: ataki. Kosmici: Kwarcor (krysztaly), Furkot (szybkosc).
+Kamilous (grawitacja): Z przyciaganie, X czerwony wybuch, C laser z klaty.

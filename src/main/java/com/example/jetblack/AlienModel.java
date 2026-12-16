@@ -15,6 +15,8 @@ public class AlienModel {
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "kwarcor"), "main");
     public static final ModelLayerLocation FURKOT =
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "furkot"), "main");
+    public static final ModelLayerLocation KAMILOUS =
+            new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "kamilous"), "main");
     public static final ModelLayerLocation WRIST =
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "wrist"), "main");
 
@@ -78,6 +80,33 @@ public class AlienModel {
         root.addOrReplaceChild("left_leg", CubeListBuilder.create()
                 .texOffs(12, 16).mirror().addBox(-1.5F, 0, -1.5F, 3, 12, 3), PartPose.offset(2, 12, 0));
         return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    public static LayerDefinition createKamilous() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(0, 57).addBox(-4F, -8F, -4F, 8F, 8F, 8F), PartPose.offset(0F, -19F, 0F));
+        root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-33F, -15F, -15F, 67F, 27F, 30F), PartPose.offset(0F, 0F, 0F));
+        root.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(32, 57).addBox(-2F, -2F, -2F, 4F, 12F, 4F), PartPose.offset(-35F, -9F, 0F));
+        root.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(48, 57).addBox(-1F, -2F, -2F, 4F, 12F, 4F), PartPose.offset(35F, -9F, 0F));
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                .texOffs(64, 57).addBox(-2.0F, 0F, -2F, 4.0F, 12F, 4F), PartPose.offset(-1.9F, 12F, 0F));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create()
+                .texOffs(0, 73).addBox(-2.0F, 0F, -2F, 4.0F, 12F, 4F), PartPose.offset(1.9F, 12F, 0F));
+        return LayerDefinition.create(mesh, 256, 256);
+    }
+
+    public static LayerDefinition createLaser() {
+        MeshDefinition mesh = new MeshDefinition();
+        mesh.getRoot().addOrReplaceChild("outer", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-3, -3, 0, 6, 6, 16), PartPose.ZERO);
+        mesh.getRoot().addOrReplaceChild("core", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-1.5F, -1.5F, 0, 3, 3, 16), PartPose.ZERO);
+        return LayerDefinition.create(mesh, 64, 32);
     }
 
     public static LayerDefinition createWrist() {

@@ -39,16 +39,20 @@ public class Abilities {
         if (form == Forms.HUMAN || slot < 0 || slot > 2 || !player.isAlive() || player.isSpectator()) return;
 
         long now = player.level().getGameTime();
-        long[][] ready = READY.computeIfAbsent(player.getUUID(), id -> new long[3][3]);
+        long[][] ready = READY.computeIfAbsent(player.getUUID(), id -> new long[Forms.COUNT][3]);
         if (now < ready[form][slot]) return;
-        ready[form][slot] = now + Forms.COOLDOWNS[slot];
+        ready[form][slot] = now + Forms.COOLDOWNS[form][slot];
         Network.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
-                new Network.Cooldown(form, slot, Forms.COOLDOWNS[slot]));
+                new Network.Cooldown(form, slot, Forms.COOLDOWNS[form][slot]));
 
         if (form == Forms.KWARCOR) {
             if (slot == 0) shards(player);
             else if (slot == 1) slam(player);
             else shield(player);
+        } else if (form == Forms.KAMILOUS) {
+            if (slot == 0) Gravity.pull(player);
+            else if (slot == 1) Gravity.burst(player);
+            else Gravity.beam(player);
         } else {
             if (slot == 0) dash(player);
             else if (slot == 1) whirlwind(player);
@@ -162,5 +166,6 @@ public class Abilities {
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         READY.remove(event.getEntity().getUUID());
+        Gravity.forget(event.getEntity().getUUID());
     }
 }

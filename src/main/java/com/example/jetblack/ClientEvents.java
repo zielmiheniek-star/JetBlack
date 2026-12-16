@@ -32,12 +32,13 @@ public class ClientEvents {
     static final KeyMapping WHEEL = key("wheel", GLFW.GLFW_KEY_V);
     private static final KeyMapping[] ATTACKS = {
             key("attack1", GLFW.GLFW_KEY_Z), key("attack2", GLFW.GLFW_KEY_X), key("attack3", GLFW.GLFW_KEY_C)};
-    private static final AlienModel[] MODELS = new AlienModel[3];
+    private static final AlienModel[] MODELS = new AlienModel[Forms.COUNT];
 
     private static AlienModel model(int form) {
         if (MODELS[form] == null) {
             MODELS[form] = new AlienModel(Minecraft.getInstance().getEntityModels()
-                    .bakeLayer(form == Forms.FURKOT ? AlienModel.FURKOT : AlienModel.ALIEN));
+                    .bakeLayer(form == Forms.FURKOT ? AlienModel.FURKOT
+                            : form == Forms.KAMILOUS ? AlienModel.KAMILOUS : AlienModel.ALIEN));
         }
         return MODELS[form];
     }
@@ -85,6 +86,8 @@ public class ClientEvents {
         public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(AlienModel.ALIEN, AlienModel::createAlien);
             event.registerLayerDefinition(AlienModel.FURKOT, AlienModel::createFurkot);
+            event.registerLayerDefinition(AlienModel.KAMILOUS, AlienModel::createKamilous);
+            event.registerLayerDefinition(Lasers.LAYER, AlienModel::createLaser);
             event.registerLayerDefinition(AlienModel.WRIST, AlienModel::createWrist);
         }
 
@@ -163,11 +166,14 @@ public class ClientEvents {
             boolean right = event.getArm() == HumanoidArm.RIGHT;
             ModelPart arm = right ? model(form).rightArm : model(form).leftArm;
             float x = arm.x;
+            float y = arm.y;
+            arm.y = 2.0F;
             arm.x = right ? -5.0F : 5.0F;
             arm.xRot = 0.0F;
             VertexConsumer buffer = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(texture(form)));
             arm.render(event.getPoseStack(), buffer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
             arm.x = x;
+            arm.y = y;
         }
     }
 }

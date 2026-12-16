@@ -18,6 +18,7 @@ public class Network {
     public static void init() {
         CHANNEL.registerMessage(0, Action.class, Action::write, Action::read, Action::handle);
         CHANNEL.registerMessage(2, Cooldown.class, Cooldown::write, Cooldown::read, Cooldown::handle);
+        CHANNEL.registerMessage(3, Beam.class, Beam::write, Beam::read, Beam::handle);
         CHANNEL.registerMessage(1, Sync.class, Sync::write, Sync::read, Sync::handle);
     }
 
@@ -79,6 +80,23 @@ public class Network {
 
         static void handle(Sync msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> ClientState.set(msg));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record Beam(double x1, double y1, double z1, double x2, double y2, double z2) {
+        void write(FriendlyByteBuf b) {
+            b.writeDouble(x1); b.writeDouble(y1); b.writeDouble(z1);
+            b.writeDouble(x2); b.writeDouble(y2); b.writeDouble(z2);
+        }
+
+        static Beam read(FriendlyByteBuf b) {
+            return new Beam(b.readDouble(), b.readDouble(), b.readDouble(),
+                    b.readDouble(), b.readDouble(), b.readDouble());
+        }
+
+        static void handle(Beam msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> Lasers.add(msg));
             ctx.get().setPacketHandled(true);
         }
     }

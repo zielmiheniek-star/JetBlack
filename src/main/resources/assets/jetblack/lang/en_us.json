@@ -16,5 +16,9 @@
   "key.jetblack.wheel": "Alien wheel",
   "key.jetblack.attack1": "Attack 1",
   "key.jetblack.attack2": "Attack 2",
-  "key.jetblack.attack3": "Attack 3"
+  "key.jetblack.attack3": "Attack 3",
+  "form.jetblack.kamilous": "Kamilous",
+  "ability.jetblack.kamilous.0": "Gravity Pull",
+  "ability.jetblack.kamilous.1": "Red Burst",
+  "ability.jetblack.kamilous.2": "Chest Beam"
 }

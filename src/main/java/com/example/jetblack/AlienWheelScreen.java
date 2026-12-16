@@ -10,7 +10,8 @@ public class AlienWheelScreen extends Screen {
     private static final int RADIUS = 56;
     // {forma, przesuniecie x, przesuniecie y}
     private static final int[][] SLOTS = {
-            {Forms.KWARCOR, -32, -10}, {Forms.FURKOT, 32, -10}, {Forms.HUMAN, 0, 30}};
+            {Forms.KWARCOR, -28, -26}, {Forms.FURKOT, 28, -26},
+            {Forms.KAMILOUS, -28, 26}, {Forms.HUMAN, 28, 26}};
 
     public AlienWheelScreen() {
         super(Component.literal("Astrolit"));

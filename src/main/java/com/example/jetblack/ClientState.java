@@ -8,10 +8,11 @@ public class ClientState {
     private static final Map<UUID, Network.Sync> STATES = new HashMap<>();
 
     static void set(Network.Sync s) { STATES.put(s.id(), s); }
-    private static final int[][] COOLDOWNS = new int[3][3];
+    private static final int[][] COOLDOWNS = new int[Forms.COUNT][3];
 
     static void clear() {
         STATES.clear();
+        Lasers.clear();
         for (int[] row : COOLDOWNS) java.util.Arrays.fill(row, 0);
     }
 
