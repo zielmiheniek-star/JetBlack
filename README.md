@@ -10,3 +10,5 @@ Crafting (w kolumnie): obsydian, obsydian, patyk.
 
 Prawy klik zaklada zegarek na stale. Klawisz R: przemiana w Kwarcora i z powrotem.
 Crafting: 4 sztabki zelaza wokol odlamka ametystu.
+
+V: kolo wyboru kosmity. Z, X, C: ataki. Kosmici: Kwarcor (krysztaly), Furkot (szybkosc).

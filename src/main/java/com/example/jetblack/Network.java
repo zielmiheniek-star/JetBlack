@@ -16,31 +16,65 @@ public class Network {
             new ResourceLocation(JetBlackMod.MODID, "main"), () -> "1", "1"::equals, "1"::equals);
 
     public static void init() {
-        CHANNEL.registerMessage(0, Toggle.class, (m, b) -> {}, b -> new Toggle(), Toggle::handle);
+        CHANNEL.registerMessage(0, Action.class, Action::write, Action::read, Action::handle);
+        CHANNEL.registerMessage(2, Cooldown.class, Cooldown::write, Cooldown::read, Cooldown::handle);
         CHANNEL.registerMessage(1, Sync.class, Sync::write, Sync::read, Sync::handle);
     }
 
-    /** Klient -> serwer: nacisnieto klawisz przemiany. */
-    public record Toggle() {
-        static void handle(Toggle msg, Supplier<NetworkEvent.Context> ctx) {
+    public static final int TOGGLE = 0;
+    public static final int SELECT = 1;
+    public static final int ABILITY = 2;
+
+    /** Klient -> serwer: przemiana, wybor kosmity albo atak. */
+    public record Action(int type, int value) {
+        void write(FriendlyByteBuf buf) {
+            buf.writeVarInt(type);
+            buf.writeVarInt(value);
+        }
+
+        static Action read(FriendlyByteBuf buf) {
+            return new Action(buf.readVarInt(), buf.readVarInt());
+        }
+
+        static void handle(Action msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> {
                 ServerPlayer player = ctx.get().getSender();
-                if (player != null) WatchData.toggle(player);
+                if (player == null) return;
+                if (msg.type() == TOGGLE) WatchData.toggle(player);
+                else if (msg.type() == SELECT) WatchData.select(player, msg.value());
+                else if (msg.type() == ABILITY) Abilities.use(player, msg.value());
             });
             ctx.get().setPacketHandled(true);
         }
     }
 
+    public record Cooldown(int form, int slot, int ticks) {
+        void write(FriendlyByteBuf buf) {
+            buf.writeVarInt(form);
+            buf.writeVarInt(slot);
+            buf.writeVarInt(ticks);
+        }
+
+        static Cooldown read(FriendlyByteBuf buf) {
+            return new Cooldown(buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+        }
+
+        static void handle(Cooldown msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> ClientState.cooldown(msg));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     /** Serwer -> klient: stan zegarka danego gracza. */
-    public record Sync(UUID id, boolean wearing, boolean transformed) {
+    public record Sync(UUID id, boolean wearing, int form) {
         void write(FriendlyByteBuf buf) {
             buf.writeUUID(id);
             buf.writeBoolean(wearing);
-            buf.writeBoolean(transformed);
+            buf.writeVarInt(form);
         }
 
         static Sync read(FriendlyByteBuf buf) {
-            return new Sync(buf.readUUID(), buf.readBoolean(), buf.readBoolean());
+            return new Sync(buf.readUUID(), buf.readBoolean(), buf.readVarInt());
         }
 
         static void handle(Sync msg, Supplier<NetworkEvent.Context> ctx) {

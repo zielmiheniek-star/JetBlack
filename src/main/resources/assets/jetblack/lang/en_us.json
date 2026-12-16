@@ -3,5 +3,18 @@
   "item.jetblack.astrolit": "Astrolit",
   "message.jetblack.equipped": "The Astrolit locks onto your wrist. Press R to transform.",
   "key.jetblack.transform": "Transform",
-  "key.categories.jetblack": "Jet Black"
+  "key.categories.jetblack": "Jet Black",
+  "form.jetblack.human": "Human",
+  "form.jetblack.kwarcor": "Kwarcor",
+  "form.jetblack.furkot": "Furkot",
+  "ability.jetblack.kwarcor.0": "Crystal Shards",
+  "ability.jetblack.kwarcor.1": "Crystal Slam",
+  "ability.jetblack.kwarcor.2": "Crystal Shield",
+  "ability.jetblack.furkot.0": "Dash",
+  "ability.jetblack.furkot.1": "Whirlwind",
+  "ability.jetblack.furkot.2": "Turbo",
+  "key.jetblack.wheel": "Alien wheel",
+  "key.jetblack.attack1": "Attack 1",
+  "key.jetblack.attack2": "Attack 2",
+  "key.jetblack.attack3": "Attack 3"
 }

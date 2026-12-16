@@ -6,6 +6,8 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
@@ -22,17 +24,46 @@ import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
 public class ClientEvents {
-    private static final ResourceLocation TEXTURE =
-            new ResourceLocation(JetBlackMod.MODID, "textures/entity/kwarcor.png");
-    private static final KeyMapping TRANSFORM = new KeyMapping("key.jetblack.transform",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, "key.categories.jetblack");
-    private static AlienModel alien;
+    private static KeyMapping key(String name, int code) {
+        return new KeyMapping("key.jetblack." + name, InputConstants.Type.KEYSYM, code, "key.categories.jetblack");
+    }
 
-    private static AlienModel alien() {
-        if (alien == null) {
-            alien = new AlienModel(Minecraft.getInstance().getEntityModels().bakeLayer(AlienModel.ALIEN));
+    private static final KeyMapping TRANSFORM = key("transform", GLFW.GLFW_KEY_R);
+    static final KeyMapping WHEEL = key("wheel", GLFW.GLFW_KEY_V);
+    private static final KeyMapping[] ATTACKS = {
+            key("attack1", GLFW.GLFW_KEY_Z), key("attack2", GLFW.GLFW_KEY_X), key("attack3", GLFW.GLFW_KEY_C)};
+    private static final AlienModel[] MODELS = new AlienModel[3];
+
+    private static AlienModel model(int form) {
+        if (MODELS[form] == null) {
+            MODELS[form] = new AlienModel(Minecraft.getInstance().getEntityModels()
+                    .bakeLayer(form == Forms.FURKOT ? AlienModel.FURKOT : AlienModel.ALIEN));
         }
-        return alien;
+        return MODELS[form];
+    }
+
+    private static ResourceLocation texture(int form) {
+        return new ResourceLocation(JetBlackMod.MODID, "textures/entity/" + Forms.NAMES[form] + ".png");
+    }
+
+    // pasek atakow w prawym dolnym rogu
+    private static void hud(GuiGraphics g, int width, int height) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        int form = ClientState.form(mc.player.getUUID());
+        if (form == Forms.HUMAN) return;
+        for (int slot = 0; slot < 3; slot++) {
+            int x = width - 118;
+            int y = height - 74 + slot * 22;
+            int left = ClientState.remaining(form, slot);
+            g.fill(x, y, x + 114, y + 20, 0xB0301050);
+            g.fill(x, y, x + 20, y + 20, left > 0 ? 0xFF555555 : 0xFF9B5DE5);
+            String letter = left > 0 ? String.valueOf((left + 19) / 20)
+                    : ATTACKS[slot].getTranslatedKeyMessage().getString();
+            g.drawCenteredString(mc.font, letter, x + 10, y + 6, 0xFFFFFF);
+            g.drawString(mc.font, Component.translatable("ability.jetblack." + Forms.NAMES[form] + "." + slot),
+                    x + 25, y + 6, left > 0 ? 0xAAAAAA : 0xFFFFFF);
+        }
     }
 
     @Mod.EventBusSubscriber(modid = JetBlackMod.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
@@ -40,17 +71,26 @@ public class ClientEvents {
         @SubscribeEvent
         public static void keys(RegisterKeyMappingsEvent event) {
             event.register(TRANSFORM);
+            event.register(WHEEL);
+            for (KeyMapping attack : ATTACKS) event.register(attack);
+        }
+
+        @SubscribeEvent
+        public static void overlays(RegisterGuiOverlaysEvent event) {
+            event.registerAboveAll("abilities", (gui, graphics, partialTick, width, height) ->
+                    hud(graphics, width, height));
         }
 
         @SubscribeEvent
         public static void layers(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(AlienModel.ALIEN, AlienModel::createAlien);
+            event.registerLayerDefinition(AlienModel.FURKOT, AlienModel::createFurkot);
             event.registerLayerDefinition(AlienModel.WRIST, AlienModel::createWrist);
         }
 
         @SubscribeEvent
         public static void addLayers(EntityRenderersEvent.AddLayers event) {
-            alien = null;
+            java.util.Arrays.fill(MODELS, null);
             for (String skin : event.getSkins()) {
                 PlayerRenderer renderer = event.getSkin(skin);
                 if (renderer != null) {
@@ -67,7 +107,18 @@ public class ClientEvents {
         public static void tick(TickEvent.ClientTickEvent event) {
             if (event.phase != TickEvent.Phase.END) return;
             while (TRANSFORM.consumeClick()) {
-                if (Minecraft.getInstance().player != null) Network.CHANNEL.sendToServer(new Network.Toggle());
+                Network.CHANNEL.sendToServer(new Network.Action(Network.TOGGLE, 0));
+            }
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.isPaused()) return;
+            ClientState.tick();
+            while (WHEEL.consumeClick()) {
+                if (ClientState.wearing(mc.player.getUUID())) mc.setScreen(new AlienWheelScreen());
+            }
+            for (int slot = 0; slot < ATTACKS.length; slot++) {
+                while (ATTACKS[slot].consumeClick()) {
+                    Network.CHANNEL.sendToServer(new Network.Action(Network.ABILITY, slot));
+                }
             }
         }
 
@@ -79,14 +130,15 @@ public class ClientEvents {
         @SubscribeEvent
         public static void renderPlayer(RenderPlayerEvent.Pre event) {
             Player player = event.getEntity();
-            if (!ClientState.transformed(player.getUUID())) return;
+            int form = ClientState.form(player.getUUID());
+            if (form == Forms.HUMAN) return;
             event.setCanceled(true);
             if (player.isInvisible()) return;
 
             float pt = event.getPartialTick();
             float bodyYaw = Mth.rotLerp(pt, player.yBodyRotO, player.yBodyRot);
             float headYaw = Mth.rotLerp(pt, player.yHeadRotO, player.yHeadRot);
-            AlienModel model = alien();
+            AlienModel model = model(form);
             model.animate(player.walkAnimation.position(pt), Math.min(1.0F, player.walkAnimation.speed(pt)),
                     Mth.wrapDegrees(headYaw - bodyYaw), Mth.lerp(pt, player.xRotO, player.getXRot()),
                     player.getAttackAnim(pt));
@@ -94,9 +146,10 @@ public class ClientEvents {
             PoseStack pose = event.getPoseStack();
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
-            pose.scale(-1.2F, -1.2F, 1.2F);
+            float size = form == Forms.KWARCOR ? 1.2F : 1.0F;
+            pose.scale(-size, -size, size);
             pose.translate(0.0F, -1.501F, 0.0F);
-            VertexConsumer buffer = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+            VertexConsumer buffer = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(texture(form)));
             model.root.render(pose, buffer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
@@ -104,14 +157,15 @@ public class ClientEvents {
         // reka w widoku z pierwszej osoby
         @SubscribeEvent
         public static void renderArm(RenderArmEvent event) {
-            if (!ClientState.transformed(event.getPlayer().getUUID())) return;
+            int form = ClientState.form(event.getPlayer().getUUID());
+            if (form == Forms.HUMAN) return;
             event.setCanceled(true);
             boolean right = event.getArm() == HumanoidArm.RIGHT;
-            ModelPart arm = right ? alien().rightArm : alien().leftArm;
+            ModelPart arm = right ? model(form).rightArm : model(form).leftArm;
             float x = arm.x;
             arm.x = right ? -5.0F : 5.0F;
             arm.xRot = 0.0F;
-            VertexConsumer buffer = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
+            VertexConsumer buffer = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(texture(form)));
             arm.render(event.getPoseStack(), buffer, event.getPackedLight(), OverlayTexture.NO_OVERLAY);
             arm.x = x;
         }

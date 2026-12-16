@@ -13,6 +13,8 @@ import net.minecraft.util.Mth;
 public class AlienModel {
     public static final ModelLayerLocation ALIEN =
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "kwarcor"), "main");
+    public static final ModelLayerLocation FURKOT =
+            new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "furkot"), "main");
     public static final ModelLayerLocation WRIST =
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "wrist"), "main");
 
@@ -50,6 +52,32 @@ public class AlienModel {
         root.addOrReplaceChild("left_leg", CubeListBuilder.create()
                 .texOffs(24, 24).mirror().addBox(-3, 0, -3, 6, 10, 6), PartPose.offset(4, 14, 0));
         return LayerDefinition.create(mesh, 128, 64);
+    }
+
+    public static LayerDefinition createFurkot() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4, -8, -4, 8, 8, 8)
+                .texOffs(40, 16).addBox(-3, -14, -2, 1, 6, 1)
+                .texOffs(40, 16).addBox(2, -14, -2, 1, 6, 1), PartPose.ZERO);
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(32, 0).addBox(-4, 0, -2, 8, 12, 4), PartPose.ZERO);
+        body.addOrReplaceChild("wing_right", CubeListBuilder.create()
+                .texOffs(24, 16).addBox(-6, 0, 0, 6, 14, 1),
+                PartPose.offsetAndRotation(-1, 0, 2, 0.3F, -0.5F, 0.35F));
+        body.addOrReplaceChild("wing_left", CubeListBuilder.create()
+                .texOffs(24, 16).mirror().addBox(0, 0, 0, 6, 14, 1),
+                PartPose.offsetAndRotation(1, 0, 2, 0.3F, 0.5F, -0.35F));
+        root.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(0, 16).addBox(-1.5F, -1, -1.5F, 3, 12, 3), PartPose.offset(-5.5F, 1, 0));
+        root.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(0, 16).mirror().addBox(-1.5F, -1, -1.5F, 3, 12, 3), PartPose.offset(5.5F, 1, 0));
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                .texOffs(12, 16).addBox(-1.5F, 0, -1.5F, 3, 12, 3), PartPose.offset(-2, 12, 0));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create()
+                .texOffs(12, 16).mirror().addBox(-1.5F, 0, -1.5F, 3, 12, 3), PartPose.offset(2, 12, 0));
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     public static LayerDefinition createWrist() {

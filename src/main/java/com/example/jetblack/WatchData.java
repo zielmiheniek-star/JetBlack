@@ -19,10 +19,13 @@ import java.util.UUID;
 @Mod.EventBusSubscriber(modid = JetBlackMod.MODID)
 public class WatchData {
     private static final String WEARING = "jetblack_watch";
-    private static final String TRANSFORMED = "jetblack_alien";
+    private static final String FORM = "jetblack_form";
+    private static final String SELECTED = "jetblack_selected";
 
     private static final UUID HEALTH = UUID.fromString("7c1f0a52-3b8e-4f3a-9a41-1d2b6c7e8f01");
     private static final UUID DAMAGE = UUID.fromString("7c1f0a52-3b8e-4f3a-9a41-1d2b6c7e8f02");
+    private static final UUID SPEED = UUID.fromString("7c1f0a52-3b8e-4f3a-9a41-1d2b6c7e8f04");
+    private static final UUID ATTACK_SPEED = UUID.fromString("7c1f0a52-3b8e-4f3a-9a41-1d2b6c7e8f05");
     private static final UUID KNOCKBACK = UUID.fromString("7c1f0a52-3b8e-4f3a-9a41-1d2b6c7e8f03");
 
     // PERSISTED_NBT_TAG przetrwa smierc i ponowne wejscie do swiata
@@ -45,17 +48,33 @@ public class WatchData {
         Network.broadcast(player);
     }
 
+    public static int form(Player player) {
+        return data(player).getInt(FORM);
+    }
+
     public static void toggle(ServerPlayer player) {
-        if (!wearing(player) || !player.isAlive()) return;
-        data(player).putBoolean(TRANSFORMED, !data(player).getBoolean(TRANSFORMED));
+        if (!wearing(player)) return;
+        int selected = Math.max(Forms.KWARCOR, data(player).getInt(SELECTED));
+        change(player, form(player) == Forms.HUMAN ? selected : Forms.HUMAN);
+    }
+
+    public static void select(ServerPlayer player, int form) {
+        if (!wearing(player) || form < Forms.HUMAN || form > Forms.FURKOT) return;
+        if (form != Forms.HUMAN) data(player).putInt(SELECTED, form);
+        change(player, form);
+    }
+
+    private static void change(ServerPlayer player, int form) {
+        if (!player.isAlive() || form(player) == form) return;
+        data(player).putInt(FORM, form);
         applyStats(player);
-        if (data(player).getBoolean(TRANSFORMED)) player.heal(20.0F);
+        if (form == Forms.KWARCOR) player.heal(20.0F);
         sound(player);
         Network.broadcast(player);
     }
 
     static Network.Sync packet(ServerPlayer player) {
-        return new Network.Sync(player.getUUID(), wearing(player), data(player).getBoolean(TRANSFORMED));
+        return new Network.Sync(player.getUUID(), wearing(player), form(player));
     }
 
     private static void sound(ServerPlayer player) {
@@ -64,20 +83,24 @@ public class WatchData {
     }
 
     private static void applyStats(ServerPlayer player) {
-        boolean on = data(player).getBoolean(TRANSFORMED);
-        modifier(player, Attributes.MAX_HEALTH, HEALTH, 20.0, on);
-        modifier(player, Attributes.ATTACK_DAMAGE, DAMAGE, 8.0, on);
-        modifier(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, 0.8, on);
+        boolean crystal = form(player) == Forms.KWARCOR;
+        boolean fast = form(player) == Forms.FURKOT;
+        AttributeModifier.Operation add = AttributeModifier.Operation.ADDITION;
+        modifier(player, Attributes.MAX_HEALTH, HEALTH, 20.0, add, crystal);
+        modifier(player, Attributes.ATTACK_DAMAGE, DAMAGE, 8.0, add, crystal);
+        modifier(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, 0.8, add, crystal);
+        modifier(player, Attributes.MOVEMENT_SPEED, SPEED, 0.8, AttributeModifier.Operation.MULTIPLY_TOTAL, fast);
+        modifier(player, Attributes.ATTACK_SPEED, ATTACK_SPEED, 2.0, add, fast);
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
     }
 
-    private static void modifier(ServerPlayer player, Attribute attribute, UUID id, double amount, boolean on) {
+    private static void modifier(ServerPlayer player, Attribute attribute, UUID id, double amount,
+                                 AttributeModifier.Operation operation, boolean on) {
         AttributeInstance instance = player.getAttribute(attribute);
         if (instance == null) return;
         instance.removeModifier(id);
         if (on) {
-            instance.addTransientModifier(new AttributeModifier(id, "Kwarcor", amount,
-                    AttributeModifier.Operation.ADDITION));
+            instance.addTransientModifier(new AttributeModifier(id, "Astrolit", amount, operation));
         }
     }
 

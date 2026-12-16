@@ -3,5 +3,18 @@
   "item.jetblack.astrolit": "Astrolit",
   "message.jetblack.equipped": "Astrolit zatrzasnął się na nadgarstku. Naciśnij R, aby się przemienić.",
   "key.jetblack.transform": "Przemiana",
-  "key.categories.jetblack": "Jet Black"
+  "key.categories.jetblack": "Jet Black",
+  "form.jetblack.human": "Człowiek",
+  "form.jetblack.kwarcor": "Kwarcor",
+  "form.jetblack.furkot": "Furkot",
+  "ability.jetblack.kwarcor.0": "Odłamki",
+  "ability.jetblack.kwarcor.1": "Fala",
+  "ability.jetblack.kwarcor.2": "Tarcza",
+  "ability.jetblack.furkot.0": "Zryw",
+  "ability.jetblack.furkot.1": "Wir",
+  "ability.jetblack.furkot.2": "Turbo",
+  "key.jetblack.wheel": "Koło kosmitów",
+  "key.jetblack.attack1": "Atak 1",
+  "key.jetblack.attack2": "Atak 2",
+  "key.jetblack.attack3": "Atak 3"
 }
