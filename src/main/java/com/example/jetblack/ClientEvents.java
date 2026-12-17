@@ -39,7 +39,8 @@ public class ClientEvents {
             MODELS[form] = new AlienModel(Minecraft.getInstance().getEntityModels()
                     .bakeLayer(form == Forms.FURKOT ? AlienModel.FURKOT
                             : form == Forms.KAMILOUS ? AlienModel.KAMILOUS
-                            : form == Forms.CRIOSISIAN ? AlienModel.CRIOSISIAN : AlienModel.ALIEN));
+                            : form == Forms.CRIOSISIAN ? AlienModel.CRIOSISIAN
+                            : form == Forms.GOO ? AlienModel.GOO : AlienModel.ALIEN));
         }
         return MODELS[form];
     }
@@ -63,7 +64,9 @@ public class ClientEvents {
             String letter = left > 0 ? String.valueOf((left + 19) / 20)
                     : ATTACKS[slot].getTranslatedKeyMessage().getString();
             g.drawCenteredString(mc.font, letter, x + 10, y + 6, 0xFFFFFF);
-            g.drawString(mc.font, Component.translatable("ability.jetblack." + Forms.NAMES[form] + "." + slot),
+            g.drawString(mc.font, Component.translatable("ability.jetblack."
+                            + (form == Forms.GOO && !ClientState.mob(mc.player.getUUID()).isEmpty()
+                            ? "possessed" : Forms.NAMES[form]) + "." + slot),
                     x + 25, y + 6, left > 0 ? 0xAAAAAA : 0xFFFFFF);
         }
     }
@@ -89,6 +92,7 @@ public class ClientEvents {
             event.registerLayerDefinition(AlienModel.FURKOT, AlienModel::createFurkot);
             event.registerLayerDefinition(AlienModel.KAMILOUS, AlienModel::createKamilous);
             event.registerLayerDefinition(AlienModel.CRIOSISIAN, AlienModel::createCriosisian);
+            event.registerLayerDefinition(AlienModel.GOO, AlienModel::createGoo);
             event.registerLayerDefinition(Lasers.LAYER, AlienModel::createLaser);
             event.registerLayerDefinition(AlienModel.WRIST, AlienModel::createWrist);
         }
@@ -141,6 +145,14 @@ public class ClientEvents {
             if (player.isInvisible()) return;
 
             float pt = event.getPartialTick();
+            if (form == Forms.GOO && !ClientState.mob(player.getUUID()).isEmpty()) {
+                event.getPoseStack().pushPose();
+                GooRender.tilt(event.getPoseStack(), player);
+                GooRender.disguise(event.getPoseStack(), event.getMultiBufferSource(),
+                        event.getPackedLight(), player, pt);
+                event.getPoseStack().popPose();
+                return;
+            }
             float bodyYaw = Mth.rotLerp(pt, player.yBodyRotO, player.yBodyRot);
             float headYaw = Mth.rotLerp(pt, player.yHeadRotO, player.yHeadRot);
             AlienModel model = model(form);
@@ -172,6 +184,7 @@ public class ClientEvents {
 
             PoseStack pose = event.getPoseStack();
             pose.pushPose();
+            GooRender.tilt(pose, player);
             pose.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
             pose.translate(0.0F, 0.9F, 0.0F);
             pose.mulPose(Axis.XP.rotationDegrees(-lean));

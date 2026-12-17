@@ -41,6 +41,16 @@ public class Abilities {
         long now = player.level().getGameTime();
         long[][] ready = READY.computeIfAbsent(player.getUUID(), id -> new long[Forms.COUNT][3]);
         if (now < ready[form][slot]) return;
+        if (form == Forms.GOO) {
+            // czas odnowienia tylko wtedy, gdy ruch sie udal
+            int ticks = Goo.use(player, slot);
+            if (ticks > 0) {
+                ready[form][slot] = now + ticks;
+                Network.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
+                        new Network.Cooldown(form, slot, ticks));
+            }
+            return;
+        }
         ready[form][slot] = now + Forms.COOLDOWNS[form][slot];
         Network.CHANNEL.send(PacketDistributor.PLAYER.with(() -> player),
                 new Network.Cooldown(form, slot, Forms.COOLDOWNS[form][slot]));
@@ -162,7 +172,8 @@ public class Abilities {
     // kosmici nie dostają obrażeń od upadku
     @SubscribeEvent
     public static void onFall(LivingFallEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && WatchData.form(player) != Forms.HUMAN) {
+        if (event.getEntity() instanceof ServerPlayer player && WatchData.form(player) != Forms.HUMAN
+                && !Goo.takesFallDamage(player)) {
             event.setCanceled(true);
         }
     }
@@ -172,5 +183,6 @@ public class Abilities {
         READY.remove(event.getEntity().getUUID());
         Gravity.forget(event.getEntity().getUUID());
         Tech.forget(event.getEntity().getUUID());
+        Goo.forget(event.getEntity().getUUID());
     }
 }

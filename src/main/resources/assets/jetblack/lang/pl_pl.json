@@ -24,5 +24,12 @@
   "form.jetblack.criosisian": "Criosisian",
   "ability.jetblack.criosisian.0": "Pocisk",
   "ability.jetblack.criosisian.1": "Promienie",
-  "ability.jetblack.criosisian.2": "Wybuch"
+  "ability.jetblack.criosisian.2": "Wybuch",
+  "form.jetblack.goolocesapien": "Goolocesapien",
+  "ability.jetblack.goolocesapien.0": "Macki",
+  "ability.jetblack.goolocesapien.1": "O ziemię",
+  "ability.jetblack.goolocesapien.2": "Wejdź",
+  "ability.jetblack.possessed.0": "Moc moba",
+  "ability.jetblack.possessed.1": "-",
+  "ability.jetblack.possessed.2": "Wyjdź"
 }

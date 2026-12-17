@@ -14,6 +14,7 @@ public class ClientState {
         STATES.clear();
         Lasers.clear();
         TechState.clear();
+        GRABS.clear();
         for (int[] row : COOLDOWNS) java.util.Arrays.fill(row, 0);
     }
 
@@ -34,5 +35,18 @@ public class ClientState {
     static int form(UUID id) {
         Network.Sync s = STATES.get(id);
         return s == null ? Forms.HUMAN : s.form();
+    }
+
+    static final Map<UUID, Integer> GRABS = new HashMap<>();
+    private static final net.minecraft.nbt.CompoundTag NONE = new net.minecraft.nbt.CompoundTag();
+
+    static void tentacle(Network.Tentacle t) {
+        if (t.target() < 0) GRABS.remove(t.id());
+        else GRABS.put(t.id(), t.target());
+    }
+
+    static net.minecraft.nbt.CompoundTag mob(UUID id) {
+        Network.Sync s = STATES.get(id);
+        return s == null || s.mob() == null ? NONE : s.mob();
     }
 }

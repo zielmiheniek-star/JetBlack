@@ -29,7 +29,7 @@ public class WatchData {
     private static final UUID KNOCKBACK = UUID.fromString("7c1f0a52-3b8e-4f3a-9a41-1d2b6c7e8f03");
 
     // PERSISTED_NBT_TAG przetrwa smierc i ponowne wejscie do swiata
-    private static CompoundTag data(Player player) {
+    static CompoundTag data(Player player) {
         CompoundTag root = player.getPersistentData();
         if (!root.contains(Player.PERSISTED_NBT_TAG)) {
             root.put(Player.PERSISTED_NBT_TAG, new CompoundTag());
@@ -59,24 +59,28 @@ public class WatchData {
     }
 
     public static void select(ServerPlayer player, int form) {
-        if (!wearing(player) || form < Forms.HUMAN || form > Forms.CRIOSISIAN) return;
+        if (!wearing(player) || form < Forms.HUMAN || form > Forms.GOO) return;
         if (form != Forms.HUMAN) data(player).putInt(SELECTED, form);
         change(player, form);
     }
 
     private static void change(ServerPlayer player, int form) {
         if (!player.isAlive() || form(player) == form) return;
+        Goo.release(player);
         data(player).putInt(FORM, form);
         applyStats(player);
         if (form == Forms.KWARCOR) player.heal(20.0F);
         if (form == Forms.KAMILOUS) player.heal(30.0F);
         if (form == Forms.CRIOSISIAN) player.heal(20.0F);
+        if (form == Forms.GOO) player.heal(10.0F);
+        player.refreshDimensions();
         sound(player);
         Network.broadcast(player);
     }
 
     static Network.Sync packet(ServerPlayer player) {
-        return new Network.Sync(player.getUUID(), wearing(player), form(player));
+        return new Network.Sync(player.getUUID(), wearing(player), form(player),
+                data(player).getCompound(Goo.MOB).copy());
     }
 
     private static void sound(ServerPlayer player) {
@@ -90,6 +94,7 @@ public class WatchData {
         boolean heavy = form(player) == Forms.KAMILOUS;
         boolean tech = form(player) == Forms.CRIOSISIAN;
         refreshFlight(player);
+        Goo.applyStats(player);
         AttributeModifier.Operation add = AttributeModifier.Operation.ADDITION;
         modifier(player, Attributes.MAX_HEALTH, HEALTH, heavy ? 30.0 : 20.0, add, crystal || heavy || tech);
         modifier(player, Attributes.ATTACK_DAMAGE, DAMAGE, heavy ? 10.0 : 8.0, add, crystal || heavy || tech);
@@ -102,7 +107,8 @@ public class WatchData {
     // latanie dla Criosisiana; zabieramy tylko to, co sami dalismy
     static void refreshFlight(ServerPlayer player) {
         boolean given = data(player).getBoolean("jetblack_flight");
-        if (form(player) == Forms.CRIOSISIAN) {
+        if (form(player) == Forms.CRIOSISIAN
+                || Goo.flyer(Goo.typeOf(data(player).getCompound(Goo.MOB)))) {
             if (!player.getAbilities().mayfly) {
                 player.getAbilities().mayfly = true;
                 data(player).putBoolean("jetblack_flight", true);

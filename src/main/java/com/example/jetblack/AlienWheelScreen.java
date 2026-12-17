@@ -7,11 +7,11 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Male fioletowe kolo wyboru kosmity (klawisz V). */
 public class AlienWheelScreen extends Screen {
-    private static final int RADIUS = 64;
+    private static final int RADIUS = 68;
     // {forma, przesuniecie x, przesuniecie y}
     private static final int[][] SLOTS = {
-            {Forms.KWARCOR, 0, -42}, {Forms.FURKOT, 40, -13}, {Forms.KAMILOUS, 25, 34},
-            {Forms.CRIOSISIAN, -25, 34}, {Forms.HUMAN, -40, -13}};
+            {Forms.KWARCOR, 0, -45}, {Forms.FURKOT, 39, -23}, {Forms.KAMILOUS, 39, 23},
+            {Forms.CRIOSISIAN, 0, 45}, {Forms.GOO, -39, 23}, {Forms.HUMAN, -39, -23}};
 
     public AlienWheelScreen() {
         super(Component.literal("Astrolit"));

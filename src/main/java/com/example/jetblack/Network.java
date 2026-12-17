@@ -23,12 +23,14 @@ public class Network {
         CHANNEL.registerMessage(5, ShotEnd.class, ShotEnd::write, ShotEnd::read, ShotEnd::handle);
         CHANNEL.registerMessage(6, BeamState.class, BeamState::write, BeamState::read, BeamState::handle);
         CHANNEL.registerMessage(7, Nova.class, Nova::write, Nova::read, Nova::handle);
+        CHANNEL.registerMessage(8, Tentacle.class, Tentacle::write, Tentacle::read, Tentacle::handle);
         CHANNEL.registerMessage(1, Sync.class, Sync::write, Sync::read, Sync::handle);
     }
 
     public static final int TOGGLE = 0;
     public static final int SELECT = 1;
     public static final int ABILITY = 2;
+    public static final int THROW = 3;
 
     /** Klient -> serwer: przemiana, wybor kosmity albo atak. */
     public record Action(int type, int value) {
@@ -48,6 +50,7 @@ public class Network {
                 if (msg.type() == TOGGLE) WatchData.toggle(player);
                 else if (msg.type() == SELECT) WatchData.select(player, msg.value());
                 else if (msg.type() == ABILITY) Abilities.use(player, msg.value());
+                else if (msg.type() == THROW) Goo.throwTarget(player);
             });
             ctx.get().setPacketHandled(true);
         }
@@ -71,15 +74,16 @@ public class Network {
     }
 
     /** Serwer -> klient: stan zegarka danego gracza. */
-    public record Sync(UUID id, boolean wearing, int form) {
+    public record Sync(UUID id, boolean wearing, int form, net.minecraft.nbt.CompoundTag mob) {
         void write(FriendlyByteBuf buf) {
             buf.writeUUID(id);
             buf.writeBoolean(wearing);
             buf.writeVarInt(form);
+            buf.writeNbt(mob);
         }
 
         static Sync read(FriendlyByteBuf buf) {
-            return new Sync(buf.readUUID(), buf.readBoolean(), buf.readVarInt());
+            return new Sync(buf.readUUID(), buf.readBoolean(), buf.readVarInt(), buf.readNbt());
         }
 
         static void handle(Sync msg, Supplier<NetworkEvent.Context> ctx) {
@@ -137,6 +141,15 @@ public class Network {
         static Nova read(FriendlyByteBuf b) { return new Nova(b.readDouble(), b.readDouble(), b.readDouble()); }
         static void handle(Nova msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> TechState.BLASTS.add(new TechState.Blast(msg)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record Tentacle(UUID id, int target) {
+        void write(FriendlyByteBuf b) { b.writeUUID(id); b.writeVarInt(target); }
+        static Tentacle read(FriendlyByteBuf b) { return new Tentacle(b.readUUID(), b.readVarInt()); }
+        static void handle(Tentacle msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> ClientState.tentacle(msg));
             ctx.get().setPacketHandled(true);
         }
     }

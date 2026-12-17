@@ -19,6 +19,8 @@ public class AlienModel {
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "kamilous"), "main");
     public static final ModelLayerLocation CRIOSISIAN =
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "criosisian"), "main");
+    public static final ModelLayerLocation GOO =
+            new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "goolocesapien"), "main");
     public static final ModelLayerLocation WRIST =
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "wrist"), "main");
 
@@ -135,6 +137,20 @@ public class AlienModel {
                 .texOffs(40, 28).addBox(2F, 6F, -1F, 2F, 4F, 2F),
                 PartPose.offset(5F, 2F, 0F));
         return LayerDefinition.create(mesh, 64, 64);
+    }
+
+    public static LayerDefinition createGoo() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-12F, 14F, -13F, 24F, 10F, 29F)
+                .texOffs(0, 39).addBox(-11F, 9F, -10F, 20F, 5F, 24F)
+                .texOffs(0, 68).addBox(-8F, 1F, -7F, 16F, 8F, 18F), PartPose.ZERO);
+        // brak rak i nog: puste czesci, wiec nic sie nie animuje
+        for (String name : new String[]{"head", "right_arm", "left_arm", "right_leg", "left_leg"}) {
+            root.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
+        }
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     public static LayerDefinition createLaser() {

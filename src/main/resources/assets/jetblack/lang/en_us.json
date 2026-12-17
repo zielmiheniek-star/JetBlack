@@ -24,5 +24,12 @@
   "form.jetblack.criosisian": "Criosisian",
   "ability.jetblack.criosisian.0": "Energy Bolt",
   "ability.jetblack.criosisian.1": "Triple Beam",
-  "ability.jetblack.criosisian.2": "Energy Nova"
+  "ability.jetblack.criosisian.2": "Energy Nova",
+  "form.jetblack.goolocesapien": "Goolocesapien",
+  "ability.jetblack.goolocesapien.0": "Tentacle Grab",
+  "ability.jetblack.goolocesapien.1": "Ground Slam",
+  "ability.jetblack.goolocesapien.2": "Possess",
+  "ability.jetblack.possessed.0": "Mob Power",
+  "ability.jetblack.possessed.1": "-",
+  "ability.jetblack.possessed.2": "Leave"
 }
