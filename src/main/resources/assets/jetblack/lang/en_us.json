@@ -31,5 +31,6 @@
   "ability.jetblack.goolocesapien.2": "Possess",
   "ability.jetblack.possessed.0": "Mob Power",
   "ability.jetblack.possessed.1": "-",
-  "ability.jetblack.possessed.2": "Leave"
+  "ability.jetblack.possessed.2": "Leave",
+  "message.jetblack.dragon_too_strong": "The dragon is too strong: %s HP, needs %s or less."
 }

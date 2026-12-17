@@ -15,3 +15,4 @@ V: kolo wyboru kosmity. Z, X, C: ataki. Kosmici: Kwarcor (krysztaly), Furkot (sz
 Kamilous (grawitacja): Z przyciaganie, X czerwony wybuch, C laser z klaty.
 Criosisian (technologia): Z pocisk, X potrojny laser, C wybuch, latanie (2x spacja).
 Goolocesapien: Z macki (LPM rzuca), X uderzenie o ziemie, C wejscie w moba; wspinaczka po scianach i sufitach.
+Smoka Endu mozna przejac, gdy ma najwyzej 25% zdrowia.

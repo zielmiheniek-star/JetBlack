@@ -2,6 +2,9 @@ package com.example.jetblack;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.boss.enderdragon.phases.EnderDragonPhase;
+import net.minecraft.world.level.dimension.end.EndDragonFight;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -33,7 +36,9 @@ public class Goo {
     static final String MOB = "jetblack_mob";
     private static final String OLD_HEALTH = "jetblack_hp";
     private static final Set<EntityType<?>> FLYERS = Set.of(EntityType.BAT, EntityType.BEE, EntityType.PARROT,
-            EntityType.PHANTOM, EntityType.GHAST, EntityType.BLAZE, EntityType.VEX, EntityType.ALLAY, EntityType.WITHER);
+            EntityType.PHANTOM, EntityType.GHAST, EntityType.BLAZE, EntityType.VEX, EntityType.ALLAY, EntityType.WITHER,
+            EntityType.ENDER_DRAGON);
+    private static final String DRAGON_ID = "jetblack_dragon";
     private static final Set<EntityType<?>> SOFT_LANDING = Set.of(EntityType.CHICKEN, EntityType.IRON_GOLEM,
             EntityType.SLIME, EntityType.MAGMA_CUBE, EntityType.CAT, EntityType.OCELOT, EntityType.SNOW_GOLEM);
     private static final Set<EntityType<?>> SUN_PROOF = Set.of(EntityType.HUSK, EntityType.WITHER,
@@ -69,6 +74,20 @@ public class Goo {
     }
 
     static boolean flyer(EntityType<?> type) { return type != null && FLYERS.contains(type); }
+
+    // smok jest ogromny, wiec sprawdzamy kazda jego czesc, z wiekszej odleglosci
+    private static EnderDragon dragonInSight(ServerPlayer player) {
+        Vec3 start = player.getEyePosition();
+        Vec3 end = start.add(player.getLookAngle().scale(20));
+        for (EnderDragon dragon : player.level().getEntitiesOfClass(EnderDragon.class,
+                player.getBoundingBox().inflate(32))) {
+            for (var part : dragon.getParts()) {
+                AABB box = part.getBoundingBox().inflate(0.5);
+                if (box.contains(start) || box.clip(start, end).isPresent()) return dragon;
+            }
+        }
+        return null;
+    }
 
     private static LivingEntity lookingAt(ServerPlayer player, double range) {
         Vec3 start = player.getEyePosition();
@@ -145,13 +164,21 @@ public class Goo {
     // ---------- wchodzenie w moba ----------
 
     private static int possess(ServerPlayer player) {
-        LivingEntity target = lookingAt(player, 8);
-        if (!(target instanceof Mob mob) || target instanceof EnderDragon) return 0;
+        EnderDragon dragon = dragonInSight(player);
+        LivingEntity target = dragon != null ? dragon : lookingAt(player, 8);
+        if (!(target instanceof Mob mob) || mob.getHealth() <= 0) return 0;
+        // smoka da sie przejac tylko, gdy jest mocno oslabiony
+        if (mob instanceof EnderDragon && mob.getHealth() > mob.getMaxHealth() * 0.25F) {
+            player.displayClientMessage(Component.translatable("message.jetblack.dragon_too_strong",
+                    (int) Math.ceil(mob.getHealth()), (int) (mob.getMaxHealth() * 0.25F)), true);
+            return 0;
+        }
         letGo(player);
         mob.stopRiding();
         mob.ejectPassengers();
         CompoundTag saved = new CompoundTag();
         if (!mob.saveAsPassenger(saved)) return 0;
+        if (mob instanceof EnderDragon) WatchData.data(player).putUUID(DRAGON_ID, mob.getUUID());
         saved.remove("UUID");
         saved.remove("Passengers");
         CompoundTag data = WatchData.data(player);
@@ -160,7 +187,8 @@ public class Goo {
         float health = mob.getHealth();
         Vec3 pos = mob.position();
         mob.discard();
-        player.teleportTo(pos.x, pos.y, pos.z);
+        // do smoka nie przenosimy gracza, bo wisi wysoko w powietrzu
+        if (!(mob instanceof EnderDragon)) player.teleportTo(pos.x, pos.y, pos.z);
         changed(player);
         player.setHealth(Math.min(health, player.getMaxHealth()));
         sound(player, SoundEvents.SLIME_SQUISH);
@@ -176,12 +204,20 @@ public class Goo {
         float old = data.getFloat(OLD_HEALTH);
         data.remove(MOB);
         data.remove(OLD_HEALTH);
+        UUID dragonId = data.hasUUID(DRAGON_ID) ? data.getUUID(DRAGON_ID) : null;
+        data.remove(DRAGON_ID);
         EntityType.create(saved, player.level()).ifPresent(entity -> {
             entity.moveTo(player.getX(), player.getY(), player.getZ(), player.getYRot(), 0);
             if (entity instanceof Mob mob) {
                 mob.setHealth(Math.min(health, mob.getMaxHealth()));
                 mob.setPersistenceRequired();
                 mob.clearFire();
+            }
+            if (entity instanceof EnderDragon dragon && dragonId != null) {
+                dragon.setUUID(dragonId);
+                EndDragonFight fight = player.serverLevel().getDragonFight();
+                if (fight != null) dragon.setDragonFight(fight);
+                dragon.getPhaseManager().setPhase(EnderDragonPhase.HOLDING_PATTERN);
             }
             player.level().addFreshEntity(entity);
         });
@@ -208,6 +244,7 @@ public class Goo {
                 speed = Math.max(-0.4, Math.min(0.4, value(mob, Attributes.MOVEMENT_SPEED, 0.25) / 0.25 - 1));
                 armor = value(mob, Attributes.ARMOR, 0);
                 knockback = value(mob, Attributes.KNOCKBACK_RESISTANCE, 0);
+                if (type == EntityType.ENDER_DRAGON) damage = 10;
             }
         }
         set(player, Attributes.MAX_HEALTH, IDS[0], health, AttributeModifier.Operation.ADDITION);
@@ -259,6 +296,9 @@ public class Goo {
         } else if (type == EntityType.WITHER) {
             shot = new WitherSkull(level, player, look.x, look.y, look.z);
             sound = SoundEvents.WITHER_SHOOT;
+        } else if (type == EntityType.ENDER_DRAGON) {
+            shot = new DragonFireball(level, player, look.x, look.y, look.z);
+            sound = SoundEvents.ENDER_DRAGON_SHOOT;
         } else if (type == EntityType.CREEPER) {
             level.explode(player, player.getX(), player.getY() + 0.5, player.getZ(), 3.5F,
                     Level.ExplosionInteraction.NONE);
@@ -327,6 +367,15 @@ public class Goo {
         EntityType<?> type = typeOf(saved);
         if (type == null || !(type.create(player.level()) instanceof LivingEntity mob)) return;
         if (flyer(type) && !player.getAbilities().mayfly) WatchData.refreshFlight(player);
+        // walka ze smokiem musi go "widziec", inaczej gra stworzy nowego po minucie
+        CompoundTag own = WatchData.data(player);
+        EndDragonFight fight = player.serverLevel().getDragonFight();
+        if (fight != null && own.hasUUID(DRAGON_ID) && player.tickCount % 20 == 0
+                && mob instanceof EnderDragon stand) {
+            stand.setUUID(own.getUUID(DRAGON_ID));
+            stand.setHealth(Math.max(1.0F, player.getHealth()));
+            fight.updateDragon(stand);
+        }
         if (mob.fireImmune()) player.clearFire();
         if (mob.canBreatheUnderwater()) player.setAirSupply(player.getMaxAirSupply());
         if (player.tickCount % 20 != 0 || player.isCreative() || player.isSpectator()) return;

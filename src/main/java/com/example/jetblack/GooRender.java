@@ -19,6 +19,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -109,11 +110,23 @@ public class GooRender {
         mob.oAttackAnim = player.oAttackAnim;
         mob.setOnGround(player.onGround());
 
+        pose.pushPose();
+        if (mob instanceof EnderDragon dragon) {
+            // smok bierze obrot z historii lotu, wiec ja wypelniamy
+            for (double[] step : dragon.positions) {
+                step[0] = Mth.wrapDegrees(player.yBodyRot + 180.0F);
+                step[1] = player.getY();
+            }
+            dragon.oFlapTime = (player.tickCount - 1) * 0.06F;
+            dragon.flapTime = player.tickCount * 0.06F;
+            pose.scale(0.4F, 0.4F, 0.4F); // mniejszy, zeby nie zaslanial ekranu
+        }
         EntityRenderDispatcher dispatcher = Minecraft.getInstance().getEntityRenderDispatcher();
         MultiBufferSource green = type -> new Green(buffers.getBuffer(type));
         dispatcher.setRenderShadow(false);
         dispatcher.render(mob, 0, 0, 0, Mth.rotLerp(pt, player.yRotO, player.getYRot()), pt, pose, green, light);
         dispatcher.setRenderShadow(true);
+        pose.popPose();
     }
 
     /** Barwi wszystko na zielono. */

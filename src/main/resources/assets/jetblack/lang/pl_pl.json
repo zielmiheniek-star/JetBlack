@@ -31,5 +31,6 @@
   "ability.jetblack.goolocesapien.2": "Wejdź",
   "ability.jetblack.possessed.0": "Moc moba",
   "ability.jetblack.possessed.1": "-",
-  "ability.jetblack.possessed.2": "Wyjdź"
+  "ability.jetblack.possessed.2": "Wyjdź",
+  "message.jetblack.dragon_too_strong": "Smok jest za silny: ma %s HP, potrzeba %s lub mniej."
 }
