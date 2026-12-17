@@ -13,6 +13,7 @@ public class ClientState {
     static void clear() {
         STATES.clear();
         Lasers.clear();
+        TechState.clear();
         for (int[] row : COOLDOWNS) java.util.Arrays.fill(row, 0);
     }
 

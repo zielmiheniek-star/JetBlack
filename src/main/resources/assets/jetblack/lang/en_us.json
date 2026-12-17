@@ -20,5 +20,9 @@
   "form.jetblack.kamilous": "Kamilous",
   "ability.jetblack.kamilous.0": "Gravity Pull",
   "ability.jetblack.kamilous.1": "Red Burst",
-  "ability.jetblack.kamilous.2": "Chest Beam"
+  "ability.jetblack.kamilous.2": "Chest Beam",
+  "form.jetblack.criosisian": "Criosisian",
+  "ability.jetblack.criosisian.0": "Energy Bolt",
+  "ability.jetblack.criosisian.1": "Triple Beam",
+  "ability.jetblack.criosisian.2": "Energy Nova"
 }

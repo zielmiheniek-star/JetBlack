@@ -59,7 +59,7 @@ public class WatchData {
     }
 
     public static void select(ServerPlayer player, int form) {
-        if (!wearing(player) || form < Forms.HUMAN || form > Forms.KAMILOUS) return;
+        if (!wearing(player) || form < Forms.HUMAN || form > Forms.CRIOSISIAN) return;
         if (form != Forms.HUMAN) data(player).putInt(SELECTED, form);
         change(player, form);
     }
@@ -70,6 +70,7 @@ public class WatchData {
         applyStats(player);
         if (form == Forms.KWARCOR) player.heal(20.0F);
         if (form == Forms.KAMILOUS) player.heal(30.0F);
+        if (form == Forms.CRIOSISIAN) player.heal(20.0F);
         sound(player);
         Network.broadcast(player);
     }
@@ -87,13 +88,34 @@ public class WatchData {
         boolean crystal = form(player) == Forms.KWARCOR;
         boolean fast = form(player) == Forms.FURKOT;
         boolean heavy = form(player) == Forms.KAMILOUS;
+        boolean tech = form(player) == Forms.CRIOSISIAN;
+        refreshFlight(player);
         AttributeModifier.Operation add = AttributeModifier.Operation.ADDITION;
-        modifier(player, Attributes.MAX_HEALTH, HEALTH, heavy ? 30.0 : 20.0, add, crystal || heavy);
-        modifier(player, Attributes.ATTACK_DAMAGE, DAMAGE, heavy ? 10.0 : 8.0, add, crystal || heavy);
-        modifier(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, heavy ? 1.0 : 0.8, add, crystal || heavy);
+        modifier(player, Attributes.MAX_HEALTH, HEALTH, heavy ? 30.0 : 20.0, add, crystal || heavy || tech);
+        modifier(player, Attributes.ATTACK_DAMAGE, DAMAGE, heavy ? 10.0 : 8.0, add, crystal || heavy || tech);
+        modifier(player, Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK, heavy ? 1.0 : 0.8, add, crystal || heavy || tech);
         modifier(player, Attributes.MOVEMENT_SPEED, SPEED, heavy ? -0.15 : 0.8, AttributeModifier.Operation.MULTIPLY_TOTAL, fast || heavy);
         modifier(player, Attributes.ATTACK_SPEED, ATTACK_SPEED, 2.0, add, fast);
         if (player.getHealth() > player.getMaxHealth()) player.setHealth(player.getMaxHealth());
+    }
+
+    // latanie dla Criosisiana; zabieramy tylko to, co sami dalismy
+    static void refreshFlight(ServerPlayer player) {
+        boolean given = data(player).getBoolean("jetblack_flight");
+        if (form(player) == Forms.CRIOSISIAN) {
+            if (!player.getAbilities().mayfly) {
+                player.getAbilities().mayfly = true;
+                data(player).putBoolean("jetblack_flight", true);
+            }
+            player.onUpdateAbilities();
+        } else if (given) {
+            data(player).remove("jetblack_flight");
+            if (!player.isCreative() && !player.isSpectator()) {
+                player.getAbilities().mayfly = false;
+                player.getAbilities().flying = false;
+                player.onUpdateAbilities();
+            }
+        }
     }
 
     private static void modifier(ServerPlayer player, Attribute attribute, UUID id, double amount,

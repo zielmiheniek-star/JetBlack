@@ -38,7 +38,8 @@ public class ClientEvents {
         if (MODELS[form] == null) {
             MODELS[form] = new AlienModel(Minecraft.getInstance().getEntityModels()
                     .bakeLayer(form == Forms.FURKOT ? AlienModel.FURKOT
-                            : form == Forms.KAMILOUS ? AlienModel.KAMILOUS : AlienModel.ALIEN));
+                            : form == Forms.KAMILOUS ? AlienModel.KAMILOUS
+                            : form == Forms.CRIOSISIAN ? AlienModel.CRIOSISIAN : AlienModel.ALIEN));
         }
         return MODELS[form];
     }
@@ -87,6 +88,7 @@ public class ClientEvents {
             event.registerLayerDefinition(AlienModel.ALIEN, AlienModel::createAlien);
             event.registerLayerDefinition(AlienModel.FURKOT, AlienModel::createFurkot);
             event.registerLayerDefinition(AlienModel.KAMILOUS, AlienModel::createKamilous);
+            event.registerLayerDefinition(AlienModel.CRIOSISIAN, AlienModel::createCriosisian);
             event.registerLayerDefinition(Lasers.LAYER, AlienModel::createLaser);
             event.registerLayerDefinition(AlienModel.WRIST, AlienModel::createWrist);
         }
@@ -146,9 +148,34 @@ public class ClientEvents {
                     Mth.wrapDegrees(headYaw - bodyYaw), Mth.lerp(pt, player.xRotO, player.getXRot()),
                     player.getAttackAnim(pt));
 
+            boolean beaming = TechState.BEAMS.containsKey(player.getUUID());
+            if (beaming) {
+                // cialo obraca sie tam, gdzie celuje
+                bodyYaw = player.getViewYRot(pt);
+                model.head.yRot = 0;
+            }
+            float lean = TechRender.lean(player, pt);
+            if (lean > 5) {
+                float still = 1.0F - Math.min(1.0F, lean / 30.0F);
+                model.rightLeg.xRot *= still;
+                model.leftLeg.xRot *= still;
+                model.rightArm.xRot = model.rightArm.xRot * still + 0.25F * (1.0F - still);
+                model.leftArm.xRot = model.leftArm.xRot * still + 0.25F * (1.0F - still);
+                model.head.xRot -= lean * Mth.DEG_TO_RAD * 0.8F;
+            }
+            if (beaming) {
+                // obie rece w gore, w strone celu
+                float aim = (player.getViewXRot(pt) - 90.0F - lean) * Mth.DEG_TO_RAD;
+                model.rightArm.xRot = aim;
+                model.leftArm.xRot = aim;
+            }
+
             PoseStack pose = event.getPoseStack();
             pose.pushPose();
             pose.mulPose(Axis.YP.rotationDegrees(180.0F - bodyYaw));
+            pose.translate(0.0F, 0.9F, 0.0F);
+            pose.mulPose(Axis.XP.rotationDegrees(-lean));
+            pose.translate(0.0F, -0.9F, 0.0F);
             float size = form == Forms.KWARCOR ? 1.2F : 1.0F;
             pose.scale(-size, -size, size);
             pose.translate(0.0F, -1.501F, 0.0F);

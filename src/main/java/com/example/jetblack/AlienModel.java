@@ -17,6 +17,8 @@ public class AlienModel {
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "furkot"), "main");
     public static final ModelLayerLocation KAMILOUS =
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "kamilous"), "main");
+    public static final ModelLayerLocation CRIOSISIAN =
+            new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "criosisian"), "main");
     public static final ModelLayerLocation WRIST =
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "wrist"), "main");
 
@@ -98,6 +100,41 @@ public class AlienModel {
         root.addOrReplaceChild("left_leg", CubeListBuilder.create()
                 .texOffs(0, 73).addBox(-2.0F, 0F, -2F, 4.0F, 12F, 4F), PartPose.offset(1.9F, 12F, 0F));
         return LayerDefinition.create(mesh, 256, 256);
+    }
+
+    public static LayerDefinition createCriosisian() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        PartDefinition left_leg = root.addOrReplaceChild("left_leg", CubeListBuilder.create()
+                .texOffs(16, 32).addBox(-2.0F, 0F, -2F, 4.0F, 12F, 4F),
+                PartPose.offset(1.9F, 12F, 0F));
+        PartDefinition right_leg = root.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                .texOffs(32, 0).addBox(-2.0F, 0F, -2F, 4.0F, 12F, 4F),
+                PartPose.offset(-1.9F, 12F, 0F));
+        PartDefinition head = root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-4F, -8F, -4F, 8F, 8F, 8F),
+                PartPose.offset(0F, 0F, 0F));
+        head.addOrReplaceChild("extra1", CubeListBuilder.create()
+                .texOffs(40, 34).addBox(-1F, -4F, -1F, 1F, 4F, 1F),
+                PartPose.offsetAndRotation(-3F, -8F, -3F, 0.338F, 0.089F, -0.247F));
+        head.addOrReplaceChild("extra2", CubeListBuilder.create()
+                .texOffs(40, 39).addBox(-1F, -4.0F, -1F, 1F, 4.0F, 1F),
+                PartPose.offsetAndRotation(4F, -7.6F, -3F, 0.33F, -0.117F, 0.33F));
+        PartDefinition body = root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 16).addBox(-4F, 0F, -2F, 8F, 12F, 4F)
+                .texOffs(32, 32).addBox(-1F, 1F, -3F, 2F, 4F, 2F),
+                PartPose.offset(0F, 0F, 0F));
+        PartDefinition right_arm = root.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(24, 16).addBox(-3F, -2F, -2F, 4F, 12F, 4F)
+                .texOffs(32, 38).addBox(-4F, 6F, -1F, 2F, 4F, 2F)
+                .texOffs(40, 16).addBox(-3.5F, 2F, -1F, 2.0F, 4F, 2F),
+                PartPose.offset(-5F, 2F, 0F));
+        PartDefinition left_arm = root.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(0, 32).addBox(-1F, -2F, -2F, 4F, 12F, 4F)
+                .texOffs(40, 22).addBox(1.5F, 2F, -1F, 2.0F, 4F, 2F)
+                .texOffs(40, 28).addBox(2F, 6F, -1F, 2F, 4F, 2F),
+                PartPose.offset(5F, 2F, 0F));
+        return LayerDefinition.create(mesh, 64, 64);
     }
 
     public static LayerDefinition createLaser() {

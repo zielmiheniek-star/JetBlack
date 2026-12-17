@@ -19,6 +19,10 @@ public class Network {
         CHANNEL.registerMessage(0, Action.class, Action::write, Action::read, Action::handle);
         CHANNEL.registerMessage(2, Cooldown.class, Cooldown::write, Cooldown::read, Cooldown::handle);
         CHANNEL.registerMessage(3, Beam.class, Beam::write, Beam::read, Beam::handle);
+        CHANNEL.registerMessage(4, Shot.class, Shot::write, Shot::read, Shot::handle);
+        CHANNEL.registerMessage(5, ShotEnd.class, ShotEnd::write, ShotEnd::read, ShotEnd::handle);
+        CHANNEL.registerMessage(6, BeamState.class, BeamState::write, BeamState::read, BeamState::handle);
+        CHANNEL.registerMessage(7, Nova.class, Nova::write, Nova::read, Nova::handle);
         CHANNEL.registerMessage(1, Sync.class, Sync::write, Sync::read, Sync::handle);
     }
 
@@ -97,6 +101,42 @@ public class Network {
 
         static void handle(Beam msg, Supplier<NetworkEvent.Context> ctx) {
             ctx.get().enqueueWork(() -> Lasers.add(msg));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record Shot(int id, double x, double y, double z, double vx, double vy, double vz) {
+        void write(FriendlyByteBuf b) { b.writeVarInt(id); b.writeDouble(x); b.writeDouble(y); b.writeDouble(z); b.writeDouble(vx); b.writeDouble(vy); b.writeDouble(vz); }
+        static Shot read(FriendlyByteBuf b) { return new Shot(b.readVarInt(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble(), b.readDouble()); }
+        static void handle(Shot msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> TechState.SHOTS.put(msg.id(), new TechState.Shot(msg)));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record ShotEnd(int id) {
+        void write(FriendlyByteBuf b) { b.writeVarInt(id); }
+        static ShotEnd read(FriendlyByteBuf b) { return new ShotEnd(b.readVarInt()); }
+        static void handle(ShotEnd msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> TechState.SHOTS.remove(msg.id()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record BeamState(UUID id, int ticks) {
+        void write(FriendlyByteBuf b) { b.writeUUID(id); b.writeVarInt(ticks); }
+        static BeamState read(FriendlyByteBuf b) { return new BeamState(b.readUUID(), b.readVarInt()); }
+        static void handle(BeamState msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> TechState.beam(msg));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
+    public record Nova(double x, double y, double z) {
+        void write(FriendlyByteBuf b) { b.writeDouble(x); b.writeDouble(y); b.writeDouble(z); }
+        static Nova read(FriendlyByteBuf b) { return new Nova(b.readDouble(), b.readDouble(), b.readDouble()); }
+        static void handle(Nova msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> TechState.BLASTS.add(new TechState.Blast(msg)));
             ctx.get().setPacketHandled(true);
         }
     }

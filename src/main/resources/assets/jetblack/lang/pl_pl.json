@@ -20,5 +20,9 @@
   "form.jetblack.kamilous": "Kamilous",
   "ability.jetblack.kamilous.0": "Przyciąganie",
   "ability.jetblack.kamilous.1": "Wybuch",
-  "ability.jetblack.kamilous.2": "Laser"
+  "ability.jetblack.kamilous.2": "Laser",
+  "form.jetblack.criosisian": "Criosisian",
+  "ability.jetblack.criosisian.0": "Pocisk",
+  "ability.jetblack.criosisian.1": "Promienie",
+  "ability.jetblack.criosisian.2": "Wybuch"
 }

@@ -53,6 +53,10 @@ public class Abilities {
             if (slot == 0) Gravity.pull(player);
             else if (slot == 1) Gravity.burst(player);
             else Gravity.beam(player);
+        } else if (form == Forms.CRIOSISIAN) {
+            if (slot == 0) Tech.shoot(player);
+            else if (slot == 1) Tech.beam(player);
+            else Tech.nova(player);
         } else {
             if (slot == 0) dash(player);
             else if (slot == 1) whirlwind(player);
@@ -167,5 +171,6 @@ public class Abilities {
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         READY.remove(event.getEntity().getUUID());
         Gravity.forget(event.getEntity().getUUID());
+        Tech.forget(event.getEntity().getUUID());
     }
 }
