@@ -30,6 +30,7 @@ public class ClientEvents {
 
     private static final KeyMapping TRANSFORM = key("transform", GLFW.GLFW_KEY_R);
     static final KeyMapping WHEEL = key("wheel", GLFW.GLFW_KEY_V);
+    private static final KeyMapping SIZE_KEY = key("size", GLFW.GLFW_KEY_Y);
     private static final KeyMapping[] ATTACKS = {
             key("attack1", GLFW.GLFW_KEY_Z), key("attack2", GLFW.GLFW_KEY_X), key("attack3", GLFW.GLFW_KEY_C)};
     private static final AlienModel[] MODELS = new AlienModel[Forms.COUNT];
@@ -40,7 +41,8 @@ public class ClientEvents {
                     .bakeLayer(form == Forms.FURKOT ? AlienModel.FURKOT
                             : form == Forms.KAMILOUS ? AlienModel.KAMILOUS
                             : form == Forms.CRIOSISIAN ? AlienModel.CRIOSISIAN
-                            : form == Forms.GOO ? AlienModel.GOO : AlienModel.ALIEN));
+                            : form == Forms.GOO ? AlienModel.GOO
+                            : form == Forms.GIGA ? AlienModel.GIGA : AlienModel.ALIEN));
         }
         return MODELS[form];
     }
@@ -77,6 +79,7 @@ public class ClientEvents {
         public static void keys(RegisterKeyMappingsEvent event) {
             event.register(TRANSFORM);
             event.register(WHEEL);
+            event.register(SIZE_KEY);
             for (KeyMapping attack : ATTACKS) event.register(attack);
         }
 
@@ -93,6 +96,7 @@ public class ClientEvents {
             event.registerLayerDefinition(AlienModel.KAMILOUS, AlienModel::createKamilous);
             event.registerLayerDefinition(AlienModel.CRIOSISIAN, AlienModel::createCriosisian);
             event.registerLayerDefinition(AlienModel.GOO, AlienModel::createGoo);
+            event.registerLayerDefinition(AlienModel.GIGA, AlienModel::createGiga);
             event.registerLayerDefinition(Lasers.LAYER, AlienModel::createLaser);
             event.registerLayerDefinition(AlienModel.WRIST, AlienModel::createWrist);
         }
@@ -123,6 +127,11 @@ public class ClientEvents {
             ClientState.tick();
             while (WHEEL.consumeClick()) {
                 if (ClientState.wearing(mc.player.getUUID())) mc.setScreen(new AlienWheelScreen());
+            }
+            while (SIZE_KEY.consumeClick()) {
+                if (ClientState.form(mc.player.getUUID()) == Forms.GIGA) {
+                    Network.CHANNEL.sendToServer(new Network.Action(Network.SIZE, 0));
+                }
             }
             for (int slot = 0; slot < ATTACKS.length; slot++) {
                 while (ATTACKS[slot].consumeClick()) {
@@ -156,7 +165,7 @@ public class ClientEvents {
             float bodyYaw = Mth.rotLerp(pt, player.yBodyRotO, player.yBodyRot);
             float headYaw = Mth.rotLerp(pt, player.yHeadRotO, player.yHeadRot);
             AlienModel model = model(form);
-            model.animate(player.walkAnimation.position(pt), Math.min(1.0F, player.walkAnimation.speed(pt)),
+            model.animate(player.walkAnimation.position(pt) * (form == Forms.GIGA ? 0.5F : 1.0F), Math.min(1.0F, player.walkAnimation.speed(pt)),
                     Mth.wrapDegrees(headYaw - bodyYaw), Mth.lerp(pt, player.xRotO, player.getXRot()),
                     player.getAttackAnim(pt));
 
@@ -189,7 +198,8 @@ public class ClientEvents {
             pose.translate(0.0F, 0.9F, 0.0F);
             pose.mulPose(Axis.XP.rotationDegrees(-lean));
             pose.translate(0.0F, -0.9F, 0.0F);
-            float size = form == Forms.KWARCOR ? 1.2F : 1.0F;
+            float size = form == Forms.KWARCOR ? 1.2F
+                    : form == Forms.GIGA ? GigaClient.height(player.getUUID(), pt) / 15.0F : 1.0F;
             pose.scale(-size, -size, size);
             pose.translate(0.0F, -1.501F, 0.0F);
             VertexConsumer buffer = event.getMultiBufferSource().getBuffer(RenderType.entityCutoutNoCull(texture(form)));
@@ -203,6 +213,7 @@ public class ClientEvents {
             int form = ClientState.form(event.getPlayer().getUUID());
             if (form == Forms.HUMAN) return;
             event.setCanceled(true);
+            if (form == Forms.GIGA) return; // gigantyczna reka nie miesci sie na ekranie
             boolean right = event.getArm() == HumanoidArm.RIGHT;
             ModelPart arm = right ? model(form).rightArm : model(form).leftArm;
             float x = arm.x;

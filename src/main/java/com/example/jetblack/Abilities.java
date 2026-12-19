@@ -63,6 +63,10 @@ public class Abilities {
             if (slot == 0) Gravity.pull(player);
             else if (slot == 1) Gravity.burst(player);
             else Gravity.beam(player);
+        } else if (form == Forms.GIGA) {
+            if (slot == 0) Giga.stomp(player);
+            else if (slot == 1) Giga.eyeBeam(player);
+            else Giga.leap(player);
         } else if (form == Forms.CRIOSISIAN) {
             if (slot == 0) Tech.shoot(player);
             else if (slot == 1) Tech.beam(player);
@@ -184,5 +188,6 @@ public class Abilities {
         Gravity.forget(event.getEntity().getUUID());
         Tech.forget(event.getEntity().getUUID());
         Goo.forget(event.getEntity().getUUID());
+        Giga.forget(event.getEntity().getUUID());
     }
 }

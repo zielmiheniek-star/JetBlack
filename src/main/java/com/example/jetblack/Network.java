@@ -24,6 +24,7 @@ public class Network {
         CHANNEL.registerMessage(6, BeamState.class, BeamState::write, BeamState::read, BeamState::handle);
         CHANNEL.registerMessage(7, Nova.class, Nova::write, Nova::read, Nova::handle);
         CHANNEL.registerMessage(8, Tentacle.class, Tentacle::write, Tentacle::read, Tentacle::handle);
+        CHANNEL.registerMessage(9, Size.class, Size::write, Size::read, Size::handle);
         CHANNEL.registerMessage(1, Sync.class, Sync::write, Sync::read, Sync::handle);
     }
 
@@ -31,6 +32,7 @@ public class Network {
     public static final int SELECT = 1;
     public static final int ABILITY = 2;
     public static final int THROW = 3;
+    public static final int SIZE = 4;
 
     /** Klient -> serwer: przemiana, wybor kosmity albo atak. */
     public record Action(int type, int value) {
@@ -51,6 +53,7 @@ public class Network {
                 else if (msg.type() == SELECT) WatchData.select(player, msg.value());
                 else if (msg.type() == ABILITY) Abilities.use(player, msg.value());
                 else if (msg.type() == THROW) Goo.throwTarget(player);
+                else if (msg.type() == SIZE) Giga.cycle(player);
             });
             ctx.get().setPacketHandled(true);
         }
@@ -154,7 +157,18 @@ public class Network {
         }
     }
 
+    public record Size(UUID id, int stage) {
+        void write(FriendlyByteBuf b) { b.writeUUID(id); b.writeVarInt(stage); }
+        static Size read(FriendlyByteBuf b) { return new Size(b.readUUID(), b.readVarInt()); }
+        static void handle(Size msg, Supplier<NetworkEvent.Context> ctx) {
+            ctx.get().enqueueWork(() -> ClientState.SIZES.put(msg.id(), msg.stage()));
+            ctx.get().setPacketHandled(true);
+        }
+    }
+
     public static void broadcast(ServerPlayer player) {
         CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player), WatchData.packet(player));
+        CHANNEL.send(PacketDistributor.TRACKING_ENTITY_AND_SELF.with(() -> player),
+                new Size(player.getUUID(), Giga.stage(player)));
     }
 }

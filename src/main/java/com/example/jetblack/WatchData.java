@@ -59,7 +59,7 @@ public class WatchData {
     }
 
     public static void select(ServerPlayer player, int form) {
-        if (!wearing(player) || form < Forms.HUMAN || form > Forms.GOO) return;
+        if (!wearing(player) || form < Forms.HUMAN || form > Forms.GIGA) return;
         if (form != Forms.HUMAN) data(player).putInt(SELECTED, form);
         change(player, form);
     }
@@ -73,6 +73,7 @@ public class WatchData {
         if (form == Forms.KAMILOUS) player.heal(30.0F);
         if (form == Forms.CRIOSISIAN) player.heal(20.0F);
         if (form == Forms.GOO) player.heal(10.0F);
+        if (form == Forms.GIGA) player.heal(40.0F);
         player.refreshDimensions();
         sound(player);
         Network.broadcast(player);
@@ -95,6 +96,7 @@ public class WatchData {
         boolean tech = form(player) == Forms.CRIOSISIAN;
         refreshFlight(player);
         Goo.applyStats(player);
+        Giga.apply(player);
         AttributeModifier.Operation add = AttributeModifier.Operation.ADDITION;
         modifier(player, Attributes.MAX_HEALTH, HEALTH, heavy ? 30.0 : 20.0, add, crystal || heavy || tech);
         modifier(player, Attributes.ATTACK_DAMAGE, DAMAGE, heavy ? 10.0 : 8.0, add, crystal || heavy || tech);
@@ -154,6 +156,8 @@ public class WatchData {
     public static void onTracking(PlayerEvent.StartTracking event) {
         if (event.getTarget() instanceof ServerPlayer target && event.getEntity() instanceof ServerPlayer viewer) {
             Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> viewer), packet(target));
+            Network.CHANNEL.send(net.minecraftforge.network.PacketDistributor.PLAYER.with(() -> viewer),
+                    new Network.Size(target.getUUID(), Giga.stage(target)));
         }
     }
 }

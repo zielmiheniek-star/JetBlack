@@ -4,7 +4,7 @@ plugins {
 }
 
 group = 'com.example.jetblack'
-version = '1.6.0'
+version = '1.7.0'
 base { archivesName = 'jetblack' }
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(17)

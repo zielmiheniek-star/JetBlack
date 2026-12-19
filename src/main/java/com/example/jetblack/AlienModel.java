@@ -21,6 +21,8 @@ public class AlienModel {
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "criosisian"), "main");
     public static final ModelLayerLocation GOO =
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "goolocesapien"), "main");
+    public static final ModelLayerLocation GIGA =
+            new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "gigantamax"), "main");
     public static final ModelLayerLocation WRIST =
             new ModelLayerLocation(new ResourceLocation(JetBlackMod.MODID, "wrist"), "main");
 
@@ -151,6 +153,30 @@ public class AlienModel {
             root.addOrReplaceChild(name, CubeListBuilder.create(), PartPose.ZERO);
         }
         return LayerDefinition.create(mesh, 128, 128);
+    }
+
+    /** Tytan 15 blokow wysokosci (240 jednostek); rozmiar zmienia sie skala przy renderowaniu. */
+    public static LayerDefinition createGiga() {
+        MeshDefinition mesh = new MeshDefinition();
+        PartDefinition root = mesh.getRoot();
+        root.addOrReplaceChild("head", CubeListBuilder.create()
+                .texOffs(0, 156).addBox(-22, -44, -22, 44, 44, 44)
+                .texOffs(320, 0).addBox(-18, -70, -5, 10, 26, 10)
+                .texOffs(320, 0).addBox(8, -70, -5, 10, 26, 10), PartPose.offset(0, -146, 0));
+        root.addOrReplaceChild("body", CubeListBuilder.create()
+                .texOffs(0, 0).addBox(-50, -100, -28, 100, 100, 56)
+                .texOffs(320, 60).addBox(-14, -80, -34, 28, 36, 6)
+                .texOffs(336, 110).addBox(-70, -108, -20, 36, 22, 40)
+                .texOffs(336, 110).addBox(34, -108, -20, 36, 22, 40), PartPose.offset(0, -46, 0));
+        root.addOrReplaceChild("right_arm", CubeListBuilder.create()
+                .texOffs(176, 156).addBox(-16, -10, -16, 32, 90, 32), PartPose.offset(-66, -136, 0));
+        root.addOrReplaceChild("left_arm", CubeListBuilder.create()
+                .texOffs(176, 156).mirror().addBox(-16, -10, -16, 32, 90, 32), PartPose.offset(66, -136, 0));
+        root.addOrReplaceChild("right_leg", CubeListBuilder.create()
+                .texOffs(0, 280).addBox(-18, 0, -18, 36, 70, 36), PartPose.offset(-24, -46, 0));
+        root.addOrReplaceChild("left_leg", CubeListBuilder.create()
+                .texOffs(0, 280).mirror().addBox(-18, 0, -18, 36, 70, 36), PartPose.offset(24, -46, 0));
+        return LayerDefinition.create(mesh, 512, 512);
     }
 
     public static LayerDefinition createLaser() {

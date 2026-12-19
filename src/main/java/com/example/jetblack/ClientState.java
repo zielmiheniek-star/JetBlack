@@ -15,6 +15,7 @@ public class ClientState {
         Lasers.clear();
         TechState.clear();
         GRABS.clear();
+        SIZES.clear();
         for (int[] row : COOLDOWNS) java.util.Arrays.fill(row, 0);
     }
 
@@ -48,5 +49,11 @@ public class ClientState {
     static net.minecraft.nbt.CompoundTag mob(UUID id) {
         Network.Sync s = STATES.get(id);
         return s == null || s.mob() == null ? NONE : s.mob();
+    }
+
+    static final Map<UUID, Integer> SIZES = new HashMap<>();
+
+    static int size(UUID id) {
+        return Math.max(0, Math.min(Giga.HEIGHTS.length - 1, SIZES.getOrDefault(id, 0)));
     }
 }
